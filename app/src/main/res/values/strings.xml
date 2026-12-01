@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mako Zero</string>
-    <string name="app_desc">Just a launcher that gets out of the way</string>
+    <string name="app_desc">Launcher that gets out of the way</string>
     <string name="app_version">%1$s v%2$d</string>
     <string name="app_claims_ads_desc">No Ads</string>
     <string name="app_claims_offline_desc">Works Completely Offline</string>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 6
+
+- Forever app was removed, it can manually be activate it but an APK from below 21 (Android 5.0) will convert every vector into a png and make the apk unnecessarily bigger. if we know any specific case we could always reactivate this.
+- Add logo to the about page
+
 ## 5
 
 - Support for API 4
