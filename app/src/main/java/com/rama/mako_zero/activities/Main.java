@@ -78,10 +78,6 @@ public class Main extends BaseActivity implements AppListAdapter.Listener {
         appList.setAdapter(adapter);
         appList.setOnItemClickListener((parent, view, position, id) -> adapter.performRowAction(position));
         View timeView = findViewById(R.id.time);
-        timeView.setOnClickListener(Haptics.onClick(v -> {
-            adapter.toggleListMode();
-            appList.setSelection(0);
-        }));
         timeView.setOnLongClickListener(Haptics.onLongClick(v -> {
             onOpenSettingsRequested();
             return true;

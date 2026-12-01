@@ -245,25 +245,6 @@ public class PrefsManager {
                 .commit();
     }
 
-    public static final String LIST_MODE_CUSTOM = "custom";
-    public static final String LIST_MODE_SYSTEM = "system";
-
-    public String getListMode() {
-        return prefs.getString("list:mode", LIST_MODE_CUSTOM);
-    }
-
-    public void setListMode(String mode) {
-        prefs.edit().putString("list:mode", mode).commit();
-    }
-
-    public boolean isSystemGroupExpanded(String id) {
-        return prefs.getBoolean(key("sysgroup", id, "expanded"), false);
-    }
-
-    public void setSystemGroupExpanded(String id, boolean expanded) {
-        prefs.edit().putBoolean(key("sysgroup", id, "expanded"), expanded).commit();
-    }
-
     public String getFlavor() {
         String id = prefs.getString(KEY_FLAVOR, PrefTheme.DEFAULT_FLAVOR);
         return Themes.isFlavor(id) ? id : PrefTheme.DEFAULT_FLAVOR;

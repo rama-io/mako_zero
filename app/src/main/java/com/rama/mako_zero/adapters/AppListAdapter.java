@@ -18,7 +18,6 @@ import com.rama.mako_zero.managers.AppsProvider;
 import com.rama.mako_zero.managers.FontManager;
 import com.rama.mako_zero.managers.GroupManager;
 import com.rama.mako_zero.managers.PrefsManager;
-import com.rama.mako_zero.managers.SystemGroups;
 import com.rama.mako_zero.managers.ThemeManager;
 import com.rama.mako_zero.managers.ZoomManager;
 
@@ -47,14 +46,10 @@ public class AppListAdapter extends BaseAdapter {
     public static class HeaderRow {
         public final String groupId;
         public final String label;
-        public final boolean system;
-        public final int count;
 
-        HeaderRow(String groupId, String label, boolean system, int count) {
+        HeaderRow(String groupId, String label) {
             this.groupId = groupId;
             this.label = label;
-            this.system = system;
-            this.count = count;
         }
     }
 
@@ -66,7 +61,6 @@ public class AppListAdapter extends BaseAdapter {
     private boolean multiSelectMode = false;
     private Listener listener;
     private final Map<String, AppsProvider.AppEntry> trackedByKey = new HashMap<>();
-    private Map<String, List<AppsProvider.AppEntry>> systemSnapshot;
 
     public AppListAdapter(Context context, AppsProvider appsProvider, GroupManager groupManager) {
         this.context = context;
@@ -108,20 +102,6 @@ public class AppListAdapter extends BaseAdapter {
         return trackedByKey.get(selectedKeys.iterator().next());
     }
 
-    public boolean isSystemMode() {
-        return PrefsManager.LIST_MODE_SYSTEM.equals(PrefsManager.getInstance(context).getListMode());
-    }
-
-    public void toggleListMode() {
-        PrefsManager prefs = PrefsManager.getInstance(context);
-        prefs.setListMode(isSystemMode() ? PrefsManager.LIST_MODE_CUSTOM : PrefsManager.LIST_MODE_SYSTEM);
-        if (multiSelectMode) {
-            exitMultiSelectMode(); // refreshes
-        } else {
-            refresh();
-        }
-    }
-
     public boolean canRemoveSelection() {
         if (selectedKeys.isEmpty()) return false;
         for (String key : selectedKeys) {
@@ -143,7 +123,6 @@ public class AppListAdapter extends BaseAdapter {
     }
 
     public void reload() {
-        systemSnapshot = null;
         refresh();
     }
 
@@ -196,15 +175,11 @@ public class AppListAdapter extends BaseAdapter {
             trackedByKey.put(allApps.get(i).key, allApps.get(i));
         }
         items.clear();
-        if (isSystemMode()) {
-            buildSystemItems(allApps);
-        } else {
-            buildCustomItems(allApps);
-        }
+        buildItems(allApps);
         notifyDataSetChanged();
     }
 
-    private void buildCustomItems(List<AppsProvider.AppEntry> allApps) {
+    private void buildItems(List<AppsProvider.AppEntry> allApps) {
         Map<String, List<AppsProvider.AppEntry>> byGroup = new HashMap<String, List<AppsProvider.AppEntry>>();
         for (int i = 0; i < allApps.size(); i++) {
             AppsProvider.AppEntry app = allApps.get(i);
@@ -227,7 +202,7 @@ public class AppListAdapter extends BaseAdapter {
                 continue;
             }
             sortWithinGroup(apps);
-            items.add(new HeaderRow(groupId, groupManager.getGroupLabel(groupId), false, apps.size()));
+            items.add(new HeaderRow(groupId, groupManager.getGroupLabel(groupId)));
             if (groupManager.isGroupExpanded(groupId)) {
                 items.addAll(apps);
             }
@@ -243,26 +218,6 @@ public class AppListAdapter extends BaseAdapter {
             if (a.isOtherProfile != b.isOtherProfile) return a.isOtherProfile ? 1 : -1;
             return a.key.compareTo(b.key);
         });
-    }
-
-    private void buildSystemItems(List<AppsProvider.AppEntry> allApps) {
-        if (systemSnapshot == null) {
-            systemSnapshot = SystemGroups.compute(context, allApps);
-        }
-        for (Map.Entry<String, List<AppsProvider.AppEntry>> group : systemSnapshot.entrySet()) {
-            String id = group.getKey();
-            List<AppsProvider.AppEntry> apps = new ArrayList<>(group.getValue().size());
-            for (AppsProvider.AppEntry snap : group.getValue()) {
-                AppsProvider.AppEntry current = trackedByKey.get(snap.key);
-                if (current != null) apps.add(current); // drop apps removed since the snapshot
-            }
-            if (apps.isEmpty()) continue;
-            sortWithinGroup(apps);
-            items.add(new HeaderRow(id, SystemGroups.labelOf(id), true, apps.size()));
-            if (groupManager.isSystemGroupExpanded(id)) {
-                items.addAll(apps);
-            }
-        }
     }
 
     @Override
@@ -308,30 +263,24 @@ public class AppListAdapter extends BaseAdapter {
         TextView label = view.findViewById(R.id.header_text);
         label.setTypeface(FontManager.getJersey25(context));
         label.setTextColor(ThemeManager.currentPalette(context).accent);
-        boolean pinned = !header.system && groupManager.isGroupKeepExpanded(groupId);
-        boolean expanded = header.system ? groupManager.isSystemGroupExpanded(groupId) : groupManager.isGroupExpanded(groupId);
+        boolean pinned = groupManager.isGroupKeepExpanded(groupId);
+        boolean expanded = groupManager.isGroupExpanded(groupId);
         String symbol = pinned ? "" : (context.getString(expanded ? R.string.label_collapse_indicator : R.string.label_expand_indicator) + " ");
         String indicator = symbol + "------ ";
-        String suffix = header.system ? " (" + header.count + ")" : "";
-        label.setText(indicator + header.label.toUpperCase(Locale.getDefault()) + suffix);
+        label.setText(indicator + header.label.toUpperCase(Locale.getDefault()));
         if (pinned) {
             view.setOnClickListener(null);
             view.setClickable(false);
         } else {
-            final boolean system = header.system;
-            view.setOnClickListener(v -> handleHeaderClick(groupId, system));
+            view.setOnClickListener(v -> handleHeaderClick(groupId));
         }
         ZoomManager.apply(context, view);
         return view;
     }
 
-    private void handleHeaderClick(String groupId, boolean system) {
-        if (system) {
-            groupManager.toggleSystemGroupExpanded(groupId);
-        } else {
-            if (groupManager.isGroupKeepExpanded(groupId)) return;
-            groupManager.toggleGroupExpanded(groupId);
-        }
+    private void handleHeaderClick(String groupId) {
+        if (groupManager.isGroupKeepExpanded(groupId)) return;
+        groupManager.toggleGroupExpanded(groupId);
         refresh();
     }
 
@@ -350,7 +299,7 @@ public class AppListAdapter extends BaseAdapter {
         if (position < 0 || position >= items.size()) return;
         Object item = items.get(position);
         if (item instanceof HeaderRow) {
-            handleHeaderClick(((HeaderRow) item).groupId, ((HeaderRow) item).system);
+            handleHeaderClick(((HeaderRow) item).groupId);
         } else if (item instanceof AppsProvider.AppEntry) {
             handleAppClick((AppsProvider.AppEntry) item);
         }

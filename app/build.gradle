@@ -11,7 +11,7 @@ android {
         applicationId "com.rama.${app_name}_zero"
         minSdk 21
         targetSdk 37
-        versionCode 6
+        versionCode 7
         versionName "${current_year}.${versionCode}"
 
         resConfigs "en"
