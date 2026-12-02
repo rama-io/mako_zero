@@ -1,6 +1,6 @@
 # Mako Zero
 
-**Just a launcher that gets out of the way.**
+**Launcher that gets out of the way.**
 
 | Home | Settings | About |
 | - | - | - |
