@@ -13,7 +13,7 @@
         android:id="@+id/new_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:inputKind="number"
+        app:inputKind="text"
         app:label="Name" />
 
     <View style="@style/SeparatorListVertical" />
