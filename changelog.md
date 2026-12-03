@@ -1,5 +1,9 @@
 # Changelog
 
+## 8
+
+- Add textbox widget
+
 ## 7
 
 - Remove secondary list that will show the permissions

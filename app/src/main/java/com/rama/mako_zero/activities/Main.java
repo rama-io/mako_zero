@@ -31,7 +31,9 @@ import com.rama.mako_zero.managers.FontManager;
 import com.rama.mako_zero.managers.GroupManager;
 import com.rama.mako_zero.managers.PrefsManager;
 import com.rama.mako_zero.managers.ThemeManager;
+import com.rama.mako_zero.managers.ZoomManager;
 import com.rama.mako_zero.widgets.WdRadioGroup;
+import com.rama.mako_zero.widgets.WdTextbox;
 
 import java.util.List;
 
@@ -233,15 +235,17 @@ public class Main extends BaseActivity implements AppListAdapter.Listener {
 
     private void showRenameDialog(final AppsProvider.AppEntry app) {
         DialogHelper.show(this, R.layout.dialog_rename_app, (view, dialog) -> {
-            EditText input = view.findViewById(R.id.edit_text);
+            WdTextbox input = view.findViewById(R.id.new_name);
             input.setText(groupManager.getAppLabel(app));
-            input.setSelection(input.getText().length());
-            view.findViewById(R.id.yes_button).setOnClickListener(v -> {
-                String label = input.getText().toString().trim();
+
+            input.setOnSaveListener(value -> {
+                String label = value.trim();
+                input.setText(label);
                 groupManager.renameApp(app.key, label);
                 adapter.refresh();
                 dialog.dismiss();
             });
+
             view.findViewById(R.id.reset_button).setOnClickListener(v -> {
                 groupManager.resetAppLabel(app.key);
                 adapter.refresh();

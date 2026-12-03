@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/VerticalList_BG2">
+
+    <TextView
+        android:id="@+id/label"
+        style="@style/Text" />
+
+    <View
+        android:id="@+id/label_separator"
+        style="@style/SeparatorListVertical" />
+
+    <LinearLayout style="@style/HorizontalList">
+
+        <EditText
+            android:id="@+id/textbox_edit"
+            style="@style/EditText"
+            android:layout_width="0dp"
+            android:layout_weight="1" />
+
+        <FrameLayout
+            android:id="@+id/textbox_save"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="12sp">
+
+            <ImageView
+                android:id="@+id/textbox_save_icon"
+                style="@style/Icon24"
+                android:contentDescription="@string/alt_save"
+                android:src="@drawable/px_disk" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Dialog_Root">
 
     <TextView
@@ -8,27 +9,12 @@
 
     <View style="@style/SeparatorListVertical" />
 
-    <LinearLayout style="@style/HorizontalList_BG2">
-
-        <EditText
-            android:id="@+id/edit_text"
-            style="@style/EditText"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:focusableInTouchMode="true" />
-
-        <FrameLayout
-            android:id="@+id/yes_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:padding="12sp">
-
-            <ImageView
-                style="@style/Icon24"
-                android:src="@drawable/px_disk" />
-        </FrameLayout>
-    </LinearLayout>
+    <com.rama.mako_zero.widgets.WdTextbox
+        android:id="@+id/new_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:inputKind="number"
+        app:label="Name" />
 
     <View style="@style/SeparatorListVertical" />
 

@@ -27,6 +27,7 @@ import com.rama.mako_zero.objects.Themes;
 import com.rama.mako_zero.widgets.WdCheckbox;
 import com.rama.mako_zero.widgets.WdRadio;
 import com.rama.mako_zero.widgets.WdRadioGroup;
+import com.rama.mako_zero.widgets.WdTextbox;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +35,8 @@ import java.util.List;
 public class Settings extends BaseActivity {
     private GroupManager groupManager;
     private LinearLayout groupsContainer;
+    private PrefsManager prefs;
+    private WdTextbox zoom;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +47,9 @@ public class Settings extends BaseActivity {
         View root = findViewById(R.id.root);
         SystemBars.applyInsets(root);
         FontManager.apply(root, FontManager.getJersey25(this));
+
+        this.zoom = findViewById(R.id.zoom);
+        this.prefs = PrefsManager.getInstance(this);
         setupSystemSection();
         setupZoomSection();
         setupGroupsSection();
@@ -86,45 +92,18 @@ public class Settings extends BaseActivity {
     }
 
     private void setupZoomSection() {
-        final EditText zoom = findViewById(R.id.zoom);
         zoom.setText(String.valueOf(ZoomManager.getPercent(this)));
-        zoom.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                applyZoom();
+        zoom.setOnSaveListener(value -> {
+            int percent;
+            try {
+                percent = ZoomManager.clamp(Integer.parseInt(value.trim()));
+            } catch (NumberFormatException e) {
+                percent = ZoomManager.getPercent(this);
             }
-            return false;
+            prefs.setZoomPercent(percent);
+            zoom.setText(String.valueOf(percent));
+            ZoomManager.apply(this, this.findViewById(R.id.root));
         });
-        zoom.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus) {
-                applyZoom();
-            }
-        });
-    }
-
-    private void applyZoom() {
-        saveZoomFromField();
-        ZoomManager.apply(this, findViewById(R.id.root));
-    }
-
-    private void saveZoomFromField() {
-        EditText zoom = findViewById(R.id.zoom);
-        int percent;
-        try {
-            percent = ZoomManager.clamp(Integer.parseInt(zoom.getText().toString().trim()));
-        } catch (NumberFormatException e) {
-            percent = ZoomManager.getPercent(this);
-        }
-        String normalized = String.valueOf(percent);
-        if (!normalized.equals(zoom.getText().toString())) {
-            zoom.setText(normalized);
-        }
-        PrefsManager.getInstance(this).setZoomPercent(percent);
-    }
-
-    @Override
-    protected void onPause() {
-        saveZoomFromField();
-        super.onPause();
     }
 
     private void setLauncherAsDefault() {
@@ -147,7 +126,6 @@ public class Settings extends BaseActivity {
 
     private void setupGroupsSection() {
         renderGroups();
-        final PrefsManager prefs = PrefsManager.getInstance(this);
         final WdCheckbox collapseOnHome = findViewById(R.id.collapse_groups_on_home);
         collapseOnHome.setChecked(prefs.shouldCollapseGroupsOnHome());
         collapseOnHome.setOnCheckedChangeListener(prefs::setCollapseGroupsOnHome);
@@ -161,7 +139,6 @@ public class Settings extends BaseActivity {
     }
 
     private void setupAppearanceSection() {
-        final PrefsManager prefs = PrefsManager.getInstance(this);
         WdRadioGroup themeGroup = findViewById(R.id.theme_group);
         String currentFlavor = prefs.getFlavor();
         for (final Themes.Flavor flavor : Themes.flavors()) {

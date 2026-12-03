@@ -31,7 +31,7 @@
     <string name="btn_delete_group">DELETE GROUP</string>
 
     <string name="label_prevent_screen_rotation">Prevent screen rotation</string>
-    <string name="label_app_zoom">App Zoom</string>
+    <string name="label_app_zoom">App Zoom (%)</string>
     <string name="label_collapse_groups">Collapse groups when returning home</string>
     <string name="label_auto_collapse">Auto-collapse other groups</string>
     <string name="label_show_api_levels">Show min/target API levels</string>
@@ -53,4 +53,6 @@
 
     <string name="multi_select_count">%1$d selected</string>
     <string name="new_group_header">New Group</string>
+
+    <string name="alt_save">Save</string>
 </resources>

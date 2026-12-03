@@ -8,4 +8,15 @@
         <attr name="key" format="string" />
         <attr name="defaultExpanded" format="boolean" />
     </declare-styleable>
+
+    <declare-styleable name="WdTextbox">
+        <attr name="label" format="string" />
+        <attr name="hint" format="string" />
+        <attr name="inputKind" format="enum">
+            <enum name="text" value="0" />
+            <enum name="uri" value="1" />
+            <enum name="number" value="2" />
+        </attr>
+        <attr name="maxChars" format="integer" />
+    </declare-styleable>
 </resources>
