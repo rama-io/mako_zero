@@ -63,7 +63,6 @@ public class AppsProvider {
             return LEVEL_NONE;
         }
 
-        // A ghost is a tracked app that is no longer reported by the system.
         public boolean isGhost() {
             return applicationInfo == null;
         }
@@ -91,7 +90,7 @@ public class AppsProvider {
 
     public AppsProvider(Context context) {
         this.context = context.getApplicationContext();
-        this.profileApps = Build.VERSION.SDK_INT >= 21 ? new ProfileApps(this.context) : null;
+        this.profileApps = new ProfileApps(this.context);
     }
 
     public long getAppSizeBytes(AppEntry app) {
@@ -107,7 +106,7 @@ public class AppsProvider {
             if (info.sourceDir != null) {
                 size += new File(info.sourceDir).length();
             }
-            if (Build.VERSION.SDK_INT >= 21 && info.splitSourceDirs != null) {
+            if (info.splitSourceDirs != null) {
                 for (int i = 0; i < info.splitSourceDirs.length; i++) {
                     String split = info.splitSourceDirs[i];
                     if (split != null) {
@@ -144,9 +143,7 @@ public class AppsProvider {
             entry.unavailable = unavailable;
             apps.add(entry);
         }
-        if (profileApps != null) {
-            apps.addAll(profileApps.getApps());
-        }
+        apps.addAll(profileApps.getApps());
         apps = dedupe(apps);
         sort(apps);
         return apps;
@@ -190,7 +187,7 @@ public class AppsProvider {
             String[] meta = prefs.getTrackedMeta(key);
             if (meta == null) continue;
             AppEntry ghost = new AppEntry(meta[0], meta[1], meta[2], null,
-                    otherProfile ? Boolean.TRUE : null, key, meta[3].length() == 0 ? null : meta[3]);
+                    otherProfile ? Boolean.TRUE : null, key, meta[3].isEmpty() ? null : meta[3]);
             ghost.unavailable = true;
             ghost.ghostLevel = otherProfile ? AppEntry.LEVEL_UNINSTALLED : ghostLevelFor(meta[0]);
             apps.add(ghost);
@@ -220,7 +217,7 @@ public class AppsProvider {
     public boolean launch(AppEntry app) {
         if (app.unavailable) return false;
         if (app.isOtherProfile) {
-            return profileApps != null && profileApps.launch(app);
+            return profileApps.launch(app);
         }
         try {
             Intent intent = new Intent(Intent.ACTION_MAIN);
@@ -235,18 +232,18 @@ public class AppsProvider {
     }
 
     public boolean openAppDetails(AppEntry app) {
-        return app.isOtherProfile && profileApps != null && profileApps.openAppDetails(app);
+        return app.isOtherProfile && profileApps.openAppDetails(app);
     }
 
     public boolean hasPrivateSpace() {
-        return profileApps != null && profileApps.hasPrivateSpace();
+        return profileApps.hasPrivateSpace();
     }
 
     public boolean isPrivateSpaceLocked() {
-        return profileApps != null && profileApps.isPrivateSpaceLocked();
+        return profileApps.isPrivateSpaceLocked();
     }
 
     public boolean setPrivateSpaceLocked(boolean locked) {
-        return profileApps != null && profileApps.setPrivateSpaceLocked(locked);
+        return profileApps.setPrivateSpaceLocked(locked);
     }
 }

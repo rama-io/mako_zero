@@ -2,47 +2,19 @@ package com.rama.mako_zero.managers;
 
 import android.content.Context;
 import android.graphics.Typeface;
-import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import java.text.Normalizer;
-import java.util.HashMap;
-import java.util.Map;
 
 public class FontManager {
     private static Typeface jersey25;
     private static final String ALLOWED_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 " + "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~¡¿«»€·";
 
-    private static final Map<Character, String> SPECIAL_LETTERS = buildSpecialLetters();
-
-    private static Map<Character, String> buildSpecialLetters() {
-        Map<Character, String> map = new HashMap<>();
-        map.put('\u00C6', "AE"); // Æ
-        map.put('\u00E6', "ae"); // æ
-        map.put('\u0152', "OE"); // Œ
-        map.put('\u0153', "oe"); // œ
-        map.put('\u00D8', "O");  // Ø
-        map.put('\u00F8', "o");  // ø
-        map.put('\u00D0', "D");  // Ð
-        map.put('\u00F0', "d");  // ð
-        map.put('\u00DE', "Th"); // Þ
-        map.put('\u00FE', "th"); // þ
-        map.put('\u00DF', "ss"); // ß
-        map.put('\u1E9E', "SS"); // ẞ
-        map.put('\u0141', "L");  // Ł
-        map.put('\u0142', "l");  // ł
-        map.put('\u0110', "D");  // Đ
-        map.put('\u0111', "d");  // đ
-        map.put('\u014A', "N");  // Ŋ
-        map.put('\u014B', "n");  // ŋ
-        map.put('\u0126', "H");  // Ħ
-        map.put('\u0127', "h");  // ħ
-        map.put('\u0130', "I");  // İ
-        map.put('\u0131', "i");  // ı
-        return map;
-    }
+    // AE ae OE oe O o D d Th th ss SS L l D d N n H h I i
+    private static final String SPECIAL_CHARS = "\u00C6\u00E6\u0152\u0153\u00D8\u00F8\u00D0\u00F0\u00DE\u00FE\u00DF\u1E9E\u0141\u0142\u0110\u0111\u014A\u014B\u0126\u0127\u0130\u0131";
+    private static final String[] SPECIAL_REPLACEMENTS = {"AE", "ae", "OE", "oe", "O", "o", "D", "d", "Th", "th", "ss", "SS", "L", "l", "D", "d", "N", "n", "H", "h", "I", "i"};
 
     public static Typeface getJersey25(Context context) {
         if (jersey25 == null) {
@@ -76,17 +48,15 @@ public class FontManager {
         StringBuilder mapped = new StringBuilder(text.length());
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
-            String special = SPECIAL_LETTERS.get(c);
-            if (special != null) {
-                mapped.append(special);
+            int special = SPECIAL_CHARS.indexOf(c);
+            if (special >= 0) {
+                mapped.append(SPECIAL_REPLACEMENTS[special]);
             } else {
                 mapped.append(c);
             }
         }
         String withoutMarks = mapped.toString();
-        if (Build.VERSION.SDK_INT >= 9) {
-            withoutMarks = Normalizer.normalize(withoutMarks, Normalizer.Form.NFD).replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
-        }
+        withoutMarks = Normalizer.normalize(withoutMarks, Normalizer.Form.NFD).replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
         StringBuilder result = new StringBuilder(withoutMarks.length());
         for (int i = 0; i < withoutMarks.length(); i++) {
             char c = withoutMarks.charAt(i);

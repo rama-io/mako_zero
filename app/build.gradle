@@ -11,7 +11,7 @@ android {
         applicationId "com.rama.${app_name}_zero"
         minSdk 21
         targetSdk 37
-        versionCode 8
+        versionCode 9
         versionName "${current_year}.${versionCode}"
 
         resConfigs "en"
@@ -21,6 +21,7 @@ android {
         release {
             minifyEnabled true
             shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             vcsInfo.include = false
             signingConfig signingConfigs.getByName('debug')
         }

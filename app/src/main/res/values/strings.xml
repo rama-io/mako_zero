@@ -40,7 +40,6 @@
     <string name="label_delete_group_confirm">Are you sure you want to delete this group?</string>
     <string name="label_delete_group_target">Your apps will go to the following group:</string>
 
-    <string name="label_zoom_unit" translatable="false">%</string>
     <string name="label_api_separator" translatable="false">-</string>
     <string name="label_collapse_indicator" translatable="false">[-]</string>
     <string name="label_expand_indicator" translatable="false">[+]</string>

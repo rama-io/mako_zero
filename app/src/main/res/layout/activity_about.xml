@@ -17,8 +17,8 @@
         <FrameLayout
             android:layout_width="108dp"
             android:layout_height="108dp"
-            android:tag="success"
-            android:background="@drawable/px_circle">
+            android:background="@drawable/px_circle"
+            android:tag="success">
 
             <ImageView
                 android:layout_width="match_parent"
@@ -56,48 +56,38 @@
 
         <LinearLayout style="@style/VerticalList">
 
-            <LinearLayout
-                style="@style/VerticalList"
-                android:gravity="center_horizontal">
+            <com.rama.mako_zero.widgets.WdLabel
+                style="@style/BlockFlow"
+                app:icon="@drawable/px_check"
+                app:text="@string/app_claims_min_api" />
 
-                <LinearLayout
-                    android:id="@+id/claims"
-                    style="@style/VerticalList">
+            <View style="@style/SeparatorListVertical" />
 
-                    <com.rama.mako_zero.widgets.WdLabel
-                        style="@style/BlockFlow"
-                        app:icon="@drawable/px_check"
-                        app:text="@string/app_claims_min_api" />
+            <com.rama.mako_zero.widgets.WdLabel
+                style="@style/BlockFlow"
+                app:icon="@drawable/px_check"
+                app:text="@string/app_claims_ads_desc" />
 
-                    <View style="@style/SeparatorListVertical" />
+            <View style="@style/SeparatorListVertical" />
 
-                    <com.rama.mako_zero.widgets.WdLabel
-                        style="@style/BlockFlow"
-                        app:icon="@drawable/px_check"
-                        app:text="@string/app_claims_ads_desc" />
+            <com.rama.mako_zero.widgets.WdLabel
+                style="@style/BlockFlow"
+                app:icon="@drawable/px_check"
+                app:text="@string/app_claims_trackers_desc" />
 
-                    <View style="@style/SeparatorListVertical" />
+            <View style="@style/SeparatorListVertical" />
 
-                    <com.rama.mako_zero.widgets.WdLabel
-                        style="@style/BlockFlow"
-                        app:icon="@drawable/px_check"
-                        app:text="@string/app_claims_trackers_desc" />
+            <com.rama.mako_zero.widgets.WdLabel
+                style="@style/BlockFlow"
+                app:icon="@drawable/px_check"
+                app:text="@string/app_claims_offline_desc" />
 
-                    <View style="@style/SeparatorListVertical" />
+            <View style="@style/SeparatorListVertical" />
 
-                    <com.rama.mako_zero.widgets.WdLabel
-                        style="@style/BlockFlow"
-                        app:icon="@drawable/px_check"
-                        app:text="@string/app_claims_offline_desc" />
-
-                    <View style="@style/SeparatorListVertical" />
-
-                    <com.rama.mako_zero.widgets.WdLabel
-                        style="@style/BlockFlow"
-                        app:icon="@drawable/px_check"
-                        app:text="@string/license_gpl3" />
-                </LinearLayout>
-            </LinearLayout>
+            <com.rama.mako_zero.widgets.WdLabel
+                style="@style/BlockFlow"
+                app:icon="@drawable/px_check"
+                app:text="@string/license_gpl3" />
         </LinearLayout>
     </ScrollView>
 

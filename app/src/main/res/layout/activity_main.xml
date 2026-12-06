@@ -14,12 +14,13 @@
         style="@style/VerticalList">
 
         <LinearLayout
-            android:gravity="start"
-            style="@style/HorizontalList">
+            style="@style/HorizontalList"
+            android:gravity="start">
+
             <TextView
                 android:id="@+id/time"
-                android:layout_weight="1"
-                style="@style/H1" />
+                style="@style/H1"
+                android:layout_weight="1" />
 
             <FrameLayout
                 android:id="@+id/lock_area"

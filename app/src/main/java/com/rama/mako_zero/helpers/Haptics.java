@@ -15,23 +15,17 @@ public final class Haptics {
         if (view != null) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
     }
 
-    public static View.OnClickListener onClick(final View.OnClickListener listener) {
-        return new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                tap(v);
-                listener.onClick(v);
-            }
+    public static View.OnClickListener onClick(View.OnClickListener listener) {
+        return v -> {
+            tap(v);
+            listener.onClick(v);
         };
     }
 
-    public static View.OnLongClickListener onLongClick(final View.OnLongClickListener listener) {
-        return new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                longPress(v);
-                return listener.onLongClick(v);
-            }
+    public static View.OnLongClickListener onLongClick(View.OnLongClickListener listener) {
+        return v -> {
+            longPress(v);
+            return listener.onLongClick(v);
         };
     }
 }

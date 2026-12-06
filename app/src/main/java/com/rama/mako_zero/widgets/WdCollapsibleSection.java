@@ -3,7 +3,6 @@ package com.rama.mako_zero.widgets;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
-import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -52,14 +51,6 @@ public class WdCollapsibleSection extends LinearLayout {
         header.setOnClickListener(Haptics.onClick(v -> toggle()));
         header.setFocusable(true);
         header.setFocusableInTouchMode(false);
-        header.setOnKeyListener((v, keyCode, event) -> {
-            if (event.getAction() == KeyEvent.ACTION_DOWN && (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_DPAD_CENTER)) {
-                Haptics.tap(v);
-                toggle();
-                return true;
-            }
-            return false;
-        });
     }
 
     @Override

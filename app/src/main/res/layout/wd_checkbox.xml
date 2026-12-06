@@ -7,8 +7,8 @@
         android:layout_width="18sp"
         android:layout_height="18sp"
         android:background="@drawable/px_box_outline"
-        android:tag="accent"
-        android:padding="1sp">
+        android:padding="1sp"
+        android:tag="accent">
 
         <ImageView
             android:id="@+id/check"
@@ -16,8 +16,8 @@
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:src="@drawable/px_check"
-            android:visibility="gone"
-            android:tag="accent" />
+            android:tag="accent"
+            android:visibility="gone" />
 
     </FrameLayout>
 
@@ -28,6 +28,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
-        android:textColor="@color/text"/>
+        android:textColor="@color/text" />
 
 </LinearLayout>

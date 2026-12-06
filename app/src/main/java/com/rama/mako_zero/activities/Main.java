@@ -12,7 +12,6 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -31,7 +30,6 @@ import com.rama.mako_zero.managers.FontManager;
 import com.rama.mako_zero.managers.GroupManager;
 import com.rama.mako_zero.managers.PrefsManager;
 import com.rama.mako_zero.managers.ThemeManager;
-import com.rama.mako_zero.managers.ZoomManager;
 import com.rama.mako_zero.widgets.WdRadioGroup;
 import com.rama.mako_zero.widgets.WdTextbox;
 
@@ -49,7 +47,7 @@ public class Main extends BaseActivity implements AppListAdapter.Listener {
     private final BroadcastReceiver profileStateReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            adapter.reload();
+            adapter.refresh();
             updateLockButton();
         }
     };
@@ -79,23 +77,17 @@ public class Main extends BaseActivity implements AppListAdapter.Listener {
         adapter.setListener(this);
         appList.setAdapter(adapter);
         appList.setOnItemClickListener((parent, view, position, id) -> adapter.performRowAction(position));
-        View timeView = findViewById(R.id.time);
-        timeView.setOnLongClickListener(Haptics.onLongClick(v -> {
-            onOpenSettingsRequested();
-            return true;
-        }));
         findViewById(R.id.home_header).setOnLongClickListener(Haptics.onLongClick(v -> {
             onOpenSettingsRequested();
             return true;
         }));
-        final ListView appListRef = appList;
         final GestureDetector emptySpaceDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public void onLongPress(MotionEvent event) {
                 if (adapter.isMultiSelectMode()) return;
-                int position = appListRef.pointToPosition((int) event.getX(), (int) event.getY());
+                int position = appList.pointToPosition((int) event.getX(), (int) event.getY());
                 if (position == AdapterView.INVALID_POSITION) {
-                    Haptics.longPress(appListRef);
+                    Haptics.longPress(appList);
                     onOpenSettingsRequested();
                 }
             }
@@ -145,7 +137,7 @@ public class Main extends BaseActivity implements AppListAdapter.Listener {
         if (groupManager.shouldCollapseGroupsOnHome()) {
             groupManager.collapseAllGroups();
         }
-        adapter.reload();
+        adapter.refresh();
         updateLockButton();
         ThemeManager.applyTheme(this, findViewById(R.id.root));
     }
@@ -155,7 +147,7 @@ public class Main extends BaseActivity implements AppListAdapter.Listener {
         super.onNewIntent(intent);
         if (groupManager.shouldCollapseGroupsOnHome()) {
             groupManager.collapseAllGroups();
-            adapter.reload();
+            adapter.refresh();
         }
     }
 

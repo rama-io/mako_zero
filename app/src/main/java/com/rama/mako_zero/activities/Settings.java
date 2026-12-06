@@ -2,12 +2,10 @@ package com.rama.mako_zero.activities;
 
 import android.content.Intent;
 import android.graphics.PorterDuff;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -25,6 +23,7 @@ import com.rama.mako_zero.managers.ZoomManager;
 import com.rama.mako_zero.objects.PrefTheme;
 import com.rama.mako_zero.objects.Themes;
 import com.rama.mako_zero.widgets.WdCheckbox;
+import com.rama.mako_zero.widgets.WdCompound;
 import com.rama.mako_zero.widgets.WdRadio;
 import com.rama.mako_zero.widgets.WdRadioGroup;
 import com.rama.mako_zero.widgets.WdTextbox;
@@ -55,10 +54,6 @@ public class Settings extends BaseActivity {
         setupGroupsSection();
         setupAppearanceSection();
         ThemeManager.applyTheme(this, root);
-        if (Build.VERSION.SDK_INT < 11) {
-            findViewById(R.id.themes_section).setVisibility(View.GONE);
-            findViewById(R.id.themes_separator).setVisibility(View.GONE);
-        }
         findViewById(R.id.go_about).setOnClickListener(v -> startActivity(new Intent(Settings.this, About.class)));
         findViewById(R.id.go_back).setOnClickListener(v -> startActivity(new Intent(Settings.this, Main.class)));
     }
@@ -77,18 +72,17 @@ public class Settings extends BaseActivity {
                 Toast.makeText(Settings.this, R.string.toast_unable_open_settings, Toast.LENGTH_SHORT).show();
             }
         });
-        final WdCheckbox preventRotation = findViewById(R.id.prevent_home_screen_rotation);
-        preventRotation.setChecked(PrefsManager.getInstance(this).getBoolean(PrefsManager.PREVENT_ROTATION, false));
-        preventRotation.setOnCheckedChangeListener(isChecked -> PrefsManager.getInstance(Settings.this).setBoolean(PrefsManager.PREVENT_ROTATION, isChecked));
-        final WdCheckbox showApiIndicators = findViewById(R.id.show_api_indicators);
-        showApiIndicators.setChecked(PrefsManager.getInstance(this).hasApiIndicatorsVisible());
-        showApiIndicators.setOnCheckedChangeListener(isChecked -> PrefsManager.getInstance(Settings.this).setApiIndicatorsVisible(isChecked));
-        final WdCheckbox showAppSize = findViewById(R.id.show_app_size);
-        showAppSize.setChecked(PrefsManager.getInstance(this).hasAppSizeVisible());
-        showAppSize.setOnCheckedChangeListener(isChecked -> PrefsManager.getInstance(Settings.this).setAppSizeVisible(isChecked));
-        final WdCheckbox showProfileIndicator = findViewById(R.id.show_profile_indicator);
-        showProfileIndicator.setChecked(PrefsManager.getInstance(this).hasProfileIndicator());
-        showProfileIndicator.setOnCheckedChangeListener(isChecked -> PrefsManager.getInstance(Settings.this).setProfileIndicator(isChecked));
+        bindCheck(R.id.prevent_home_screen_rotation, prefs.getBoolean(PrefsManager.PREVENT_ROTATION, false),
+                isChecked -> prefs.setBoolean(PrefsManager.PREVENT_ROTATION, isChecked));
+        bindCheck(R.id.show_api_indicators, prefs.hasApiIndicatorsVisible(), prefs::setApiIndicatorsVisible);
+        bindCheck(R.id.show_app_size, prefs.hasAppSizeVisible(), prefs::setAppSizeVisible);
+        bindCheck(R.id.show_profile_indicator, prefs.hasProfileIndicator(), prefs::setProfileIndicator);
+    }
+
+    private void bindCheck(int id, boolean checked, WdCompound.OnCheckedChangeListener listener) {
+        WdCheckbox box = findViewById(id);
+        box.setChecked(checked);
+        box.setOnCheckedChangeListener(listener);
     }
 
     private void setupZoomSection() {
@@ -110,9 +104,7 @@ public class Settings extends BaseActivity {
         try {
             startActivity(new Intent(android.provider.Settings.ACTION_HOME_SETTINGS));
             return;
-        } catch (Exception ignored) {
-            // No direct default-home-app screen before Android 10, fall through.
-        }
+        } catch (Exception ignored) {}
         try {
             getPackageManager().clearPackagePreferredActivities(getPackageName());
             Intent intent = new Intent(Intent.ACTION_MAIN);
@@ -126,12 +118,8 @@ public class Settings extends BaseActivity {
 
     private void setupGroupsSection() {
         renderGroups();
-        final WdCheckbox collapseOnHome = findViewById(R.id.collapse_groups_on_home);
-        collapseOnHome.setChecked(prefs.shouldCollapseGroupsOnHome());
-        collapseOnHome.setOnCheckedChangeListener(prefs::setCollapseGroupsOnHome);
-        final WdCheckbox onlyOneOpen = findViewById(R.id.only_one_group_open);
-        onlyOneOpen.setChecked(prefs.isOnlyOneGroupOpenEnabled());
-        onlyOneOpen.setOnCheckedChangeListener(prefs::setOnlyOneGroupOpenEnabled);
+        bindCheck(R.id.collapse_groups_on_home, prefs.shouldCollapseGroupsOnHome(), prefs::setCollapseGroupsOnHome);
+        bindCheck(R.id.only_one_group_open, prefs.isOnlyOneGroupOpenEnabled(), prefs::setOnlyOneGroupOpenEnabled);
         findViewById(R.id.add_group_button).setOnClickListener(v -> {
             groupManager.createGroup(getString(R.string.new_group_header));
             renderGroups();
@@ -174,9 +162,8 @@ public class Settings extends BaseActivity {
         updateAccentVisibility();
     }
 
-    /** Fixed palettes (the mono ones) have no accents, so the picker is hidden for them. */
     private void updateAccentVisibility() {
-        int visibility = Build.VERSION.SDK_INT >= 11 && Themes.hasAccents(PrefsManager.getInstance(this).getFlavor())
+        int visibility = Themes.hasAccents(prefs.getFlavor())
                 ? View.VISIBLE : View.GONE;
         findViewById(R.id.accent_section).setVisibility(visibility);
         findViewById(R.id.accent_separator).setVisibility(visibility);

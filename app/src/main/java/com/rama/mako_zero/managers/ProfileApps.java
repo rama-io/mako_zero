@@ -110,7 +110,6 @@ final class ProfileApps {
                     return profile;
                 }
             } catch (Exception e) {
-                // ignore this profile
             }
         }
         return null;

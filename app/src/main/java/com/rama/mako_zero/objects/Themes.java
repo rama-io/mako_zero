@@ -39,7 +39,6 @@ public final class Themes {
     private Themes() {
     }
 
-    /** A base color scheme. Catppuccin flavors carry the 14 accents, the mono ones are a single fixed palette. */
     public static final class Flavor {
         public final String id;
         public final String label;
@@ -108,7 +107,7 @@ public final class Themes {
                     0xFF020000, 0xFF000001, 0xFF010000, 0xFF020002)),
     };
 
-    private static final Map<String, Palette> PALETTES = new LinkedHashMap<String, Palette>();
+    private static final Map<String, Palette> PALETTES = new LinkedHashMap<>();
 
     static {
         for (Flavor flavor : FLAVORS) {
@@ -117,8 +116,6 @@ public final class Themes {
                 continue;
             }
             for (int i = 0; i < ACCENT_IDS.length; i++) {
-                // The semantic colors are nudged by one blue step so they never equal an accent,
-                // ThemeManager maps colors by value and two roles sharing a value would clash.
                 Palette p = new Palette(key(flavor.id, ACCENT_IDS[i]), flavor.label + " " + ACCENT_LABELS[i],
                         flavor.text, flavor.base, flavor.surface0, flavor.surface1, flavor.disabled, flavor.border,
                         flavor.accents[i],
@@ -137,41 +134,28 @@ public final class Themes {
         return (color & 0xFFFFFF00) | b;
     }
 
+    private static final String[] COLOR_NAMES = {"text", "base", "surface_0", "surface_1", "disabled", "border", "accent", "success", "warning", "error"};
+
+    public static int[] colors(Palette p) {
+        return new int[]{p.text, p.base, p.surface_0, p.surface_1, p.disabled, p.border, p.accent, p.success, p.warning, p.error};
+    }
+
     public static int getColor(Palette palette, String name) {
-        switch (name) {
-            case "text":
-                return palette.text;
-            case "base":
-                return palette.base;
-            case "surface_0":
-                return palette.surface_0;
-            case "surface_1":
-                return palette.surface_1;
-            case "disabled":
-                return palette.disabled;
-            case "border":
-                return palette.border;
-            case "accent":
-                return palette.accent;
-            case "success":
-                return palette.success;
-            case "warning":
-                return palette.warning;
-            case "error":
-                return palette.error;
-            default:
-                return palette.text;
+        int[] colors = colors(palette);
+        for (int i = 0; i < COLOR_NAMES.length; i++) {
+            if (COLOR_NAMES[i].equals(name)) return colors[i];
         }
+        return palette.text;
     }
 
     public static List<Flavor> flavors() {
-        List<Flavor> list = new ArrayList<Flavor>();
+        List<Flavor> list = new ArrayList<>();
         for (Flavor f : FLAVORS) list.add(f);
         return list;
     }
 
     public static List<Accent> accents() {
-        List<Accent> list = new ArrayList<Accent>();
+        List<Accent> list = new ArrayList<>();
         for (int i = 0; i < ACCENT_IDS.length; i++)
             list.add(new Accent(ACCENT_IDS[i], ACCENT_LABELS[i]));
         return list;
@@ -188,7 +172,7 @@ public final class Themes {
     }
 
     public static List<String> accentIds() {
-        List<String> list = new ArrayList<String>();
+        List<String> list = new ArrayList<>();
         for (String a : ACCENT_IDS) list.add(a);
         return list;
     }
@@ -204,6 +188,6 @@ public final class Themes {
     }
 
     public static List<Palette> all() {
-        return new ArrayList<Palette>(PALETTES.values());
+        return new ArrayList<>(PALETTES.values());
     }
 }

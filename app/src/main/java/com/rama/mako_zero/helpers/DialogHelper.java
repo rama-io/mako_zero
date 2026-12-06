@@ -12,7 +12,6 @@ import com.rama.mako_zero.managers.ZoomManager;
 
 public final class DialogHelper {
     private DialogHelper() {
-        // Utility class
     }
 
     public static Dialog show(Activity activity, int layoutResId, DialogContent content) {

@@ -83,6 +83,7 @@
         <item name="android:textSize">@dimen/text</item>
         <item name="android:background">@color/accent</item>
     </style>
+
     <style name="BTN_danger" parent="BTN">
         <item name="android:background">@color/error</item>
     </style>

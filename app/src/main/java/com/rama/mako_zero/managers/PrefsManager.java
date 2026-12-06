@@ -2,6 +2,7 @@ package com.rama.mako_zero.managers;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.text.TextUtils;
 
 import com.rama.mako_zero.objects.PrefTheme;
 import com.rama.mako_zero.objects.Themes;
@@ -18,7 +19,6 @@ public class PrefsManager {
     private static final String KEY_FLAVOR = "settings:flavor";
     private static final String KEY_ACCENT = "settings:accent";
     private static final String KEY_ACCENT_ROLLED = "settings:accent_rolled";
-    /** Older builds stored flavor and accent as one id, e.g. "catppuccin_mocha_blue". Only read to migrate. */
     private static final String KEY_LEGACY_THEME = "settings:theme";
     private static final String KEY_LEGACY_THEME_ROLLED = "settings:theme_rolled_id";
     private static final String LEGACY_MOCHA_PREFIX = "catppuccin_mocha_";
@@ -36,7 +36,6 @@ public class PrefsManager {
         migrateLegacyTheme();
     }
 
-    /** Splits an old single theme id into {flavor, accent}, or null when it is not one. */
     private static String[] parseLegacyTheme(String id) {
         if (id == null) return null;
         if (id.startsWith(LEGACY_MOCHA_PREFIX)) {
@@ -46,9 +45,9 @@ public class PrefsManager {
             }
             return null;
         }
-        // Latte used to be fixed to its blue accent.
         if ("catppuccin_latte".equals(id)) return new String[]{"latte", "blue"};
-        if (Themes.isFlavor(id) && !Themes.hasAccents(id)) return new String[]{id, PrefTheme.DEFAULT_ACCENT};
+        if (Themes.isFlavor(id) && !Themes.hasAccents(id))
+            return new String[]{id, PrefTheme.DEFAULT_ACCENT};
         return null;
     }
 
@@ -66,7 +65,7 @@ public class PrefsManager {
         if (rolled != null && Themes.isAccent(rolled[1]) && !prefs.contains(KEY_ACCENT_ROLLED)) {
             editor.putString(KEY_ACCENT_ROLLED, rolled[1]);
         }
-        editor.remove(KEY_LEGACY_THEME).remove(KEY_LEGACY_THEME_ROLLED).commit();
+        editor.remove(KEY_LEGACY_THEME).remove(KEY_LEGACY_THEME_ROLLED).apply();
     }
 
     public static synchronized PrefsManager getInstance(Context context) {
@@ -76,38 +75,38 @@ public class PrefsManager {
         return instance;
     }
 
+    private void put(String k, String value) {
+        prefs.edit().putString(k, value).apply();
+    }
+
+    private void put(String k, int value) {
+        prefs.edit().putInt(k, value).apply();
+    }
+
+    private void put(String k, boolean value) {
+        prefs.edit().putBoolean(k, value).apply();
+    }
+
     private String key(String... parts) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < parts.length; i++) {
-            if (i > 0) sb.append(':');
-            sb.append(parts[i]);
-        }
-        return sb.toString();
+        return TextUtils.join(":", parts);
     }
 
     private List<String> splitCsv(String value) {
-        List<String> result = new ArrayList<String>();
-        if (value == null || value.length() == 0) return result;
+        List<String> result = new ArrayList<>();
+        if (value == null || value.isEmpty()) return result;
         String[] parts = value.split(",");
         for (String part : parts) {
-            if (part.length() > 0) result.add(part);
+            if (!part.isEmpty()) result.add(part);
         }
         return result;
     }
 
     private String joinCsv(java.util.Collection<String> values) {
-        StringBuilder sb = new StringBuilder();
-        boolean first = true;
-        for (String value : values) {
-            if (!first) sb.append(',');
-            sb.append(value);
-            first = false;
-        }
-        return sb.toString();
+        return TextUtils.join(",", values);
     }
 
     public List<String> getGroupIds() {
-        LinkedHashSet<String> ids = new LinkedHashSet<String>();
+        LinkedHashSet<String> ids = new LinkedHashSet<>();
         ids.add(DEFAULT_GROUP_ID);
         ids.addAll(splitCsv(prefs.getString(key("groups", "ids"), "")));
         return new ArrayList<>(ids);
@@ -117,7 +116,7 @@ public class PrefsManager {
         List<String> ids = getGroupIds();
         if (!ids.contains(groupId)) {
             ids.add(groupId);
-            prefs.edit().putString(key("groups", "ids"), joinCsv(ids)).commit();
+            put(key("groups", "ids"), joinCsv(ids));
         }
     }
 
@@ -129,7 +128,7 @@ public class PrefsManager {
     }
 
     public void setGroupLabel(String groupId, String label) {
-        prefs.edit().putString(key("group", groupId, "label"), label).commit();
+        put(key("group", groupId, "label"), label);
     }
 
     public int getGroupOrder(String groupId) {
@@ -138,7 +137,7 @@ public class PrefsManager {
     }
 
     public void setGroupOrder(String groupId, int order) {
-        prefs.edit().putInt(key("group", groupId, "order"), order).commit();
+        put(key("group", groupId, "order"), order);
     }
 
     public boolean isGroupExpanded(String groupId) {
@@ -146,7 +145,7 @@ public class PrefsManager {
     }
 
     public void setGroupExpanded(String groupId, boolean expanded) {
-        prefs.edit().putBoolean(key("group", groupId, "expanded"), expanded).commit();
+        put(key("group", groupId, "expanded"), expanded);
     }
 
     public String getAppGroupId(String appKey) {
@@ -154,7 +153,7 @@ public class PrefsManager {
     }
 
     public void setAppGroupId(String appKey, String groupId) {
-        prefs.edit().putString(key("app", appKey, "group"), groupId).commit();
+        put(key("app", appKey, "group"), groupId);
     }
 
     public String getCustomName(String appKey) {
@@ -162,18 +161,18 @@ public class PrefsManager {
     }
 
     public void setCustomName(String appKey, String label) {
-        prefs.edit().putString(key("app", appKey, "label"), label).commit();
+        put(key("app", appKey, "label"), label);
     }
 
     public void clearCustomName(String appKey) {
-        prefs.edit().remove(key("app", appKey, "label")).commit();
+        prefs.edit().remove(key("app", appKey, "label")).apply();
     }
 
     public void removeGroupId(String groupId) {
         if (DEFAULT_GROUP_ID.equals(groupId)) return;
         List<String> ids = getGroupIds();
         ids.remove(groupId);
-        prefs.edit().putString(key("groups", "ids"), joinCsv(ids)).remove(key("group", groupId, "label")).remove(key("group", groupId, "order")).remove(key("group", groupId, "expanded")).remove(key("group", groupId, "visible")).commit();
+        prefs.edit().putString(key("groups", "ids"), joinCsv(ids)).remove(key("group", groupId, "label")).remove(key("group", groupId, "order")).remove(key("group", groupId, "expanded")).remove(key("group", groupId, "visible")).apply();
     }
 
     public boolean isGroupVisible(String groupId) {
@@ -181,7 +180,7 @@ public class PrefsManager {
     }
 
     public void setGroupVisible(String groupId, boolean visible) {
-        prefs.edit().putBoolean(key("group", groupId, "visible"), visible).commit();
+        put(key("group", groupId, "visible"), visible);
     }
 
     public boolean isGroupKeepExpanded(String groupId) {
@@ -189,7 +188,7 @@ public class PrefsManager {
     }
 
     public void setGroupKeepExpanded(String groupId, boolean value) {
-        prefs.edit().putBoolean(key("group", groupId, "keep_expanded"), value).commit();
+        put(key("group", groupId, "keep_expanded"), value);
     }
 
     public List<String> getTrackedKeys() {
@@ -209,7 +208,7 @@ public class PrefsManager {
             dirty |= putIfChanged(editor, key("app", e[0], "initial"), e[4]);
         }
         if (dirty) {
-            editor.putString(key("apps", "tracked"), joinCsv(keys)).commit();
+            editor.putString(key("apps", "tracked"), joinCsv(keys)).apply();
         }
     }
 
@@ -219,7 +218,6 @@ public class PrefsManager {
         return true;
     }
 
-    /** { packageName, activityName, label, profileInitial } or null if unknown. */
     public String[] getTrackedMeta(String appKey) {
         String pkg = prefs.getString(key("app", appKey, "pkg"), null);
         if (pkg == null) return null;
@@ -242,7 +240,7 @@ public class PrefsManager {
                 .remove(key("app", appKey, "initial"))
                 .remove(key("app", appKey, "group"))
                 .remove(key("app", appKey, "label"))
-                .commit();
+                .apply();
     }
 
     public String getFlavor() {
@@ -251,7 +249,7 @@ public class PrefsManager {
     }
 
     public void setFlavor(String flavorId) {
-        prefs.edit().putString(KEY_FLAVOR, flavorId).commit();
+        put(KEY_FLAVOR, flavorId);
     }
 
     public String getAccent() {
@@ -260,7 +258,7 @@ public class PrefsManager {
     }
 
     public void setAccent(String accentId) {
-        prefs.edit().putString(KEY_ACCENT, accentId).commit();
+        put(KEY_ACCENT, accentId);
     }
 
     public String getRolledAccent() {
@@ -269,7 +267,7 @@ public class PrefsManager {
     }
 
     public void setRolledAccent(String accentId) {
-        prefs.edit().putString(KEY_ACCENT_ROLLED, accentId).commit();
+        put(KEY_ACCENT_ROLLED, accentId);
     }
 
     public boolean shouldCollapseGroupsOnHome() {
@@ -317,7 +315,7 @@ public class PrefsManager {
     }
 
     public void setZoomPercent(int percent) {
-        prefs.edit().putInt(KEY_ZOOM_PERCENT, percent).commit();
+        put(KEY_ZOOM_PERCENT, percent);
     }
 
     public boolean getBoolean(String key, boolean defaultValue) {
@@ -325,6 +323,6 @@ public class PrefsManager {
     }
 
     public void setBoolean(String key, boolean value) {
-        prefs.edit().putBoolean(key, value).commit();
+        put(key, value);
     }
 }

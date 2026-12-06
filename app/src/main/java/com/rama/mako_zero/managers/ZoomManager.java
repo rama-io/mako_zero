@@ -11,7 +11,6 @@ import android.widget.TextView;
 import com.rama.mako_zero.R;
 
 public final class ZoomManager {
-    public static final int DEFAULT_PERCENT = 100;
     public static final int MIN_PERCENT = 50;
     public static final int MAX_PERCENT = 200;
 

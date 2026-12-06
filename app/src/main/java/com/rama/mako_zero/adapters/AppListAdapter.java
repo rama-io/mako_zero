@@ -20,6 +20,7 @@ import com.rama.mako_zero.managers.GroupManager;
 import com.rama.mako_zero.managers.PrefsManager;
 import com.rama.mako_zero.managers.ThemeManager;
 import com.rama.mako_zero.managers.ZoomManager;
+import com.rama.mako_zero.objects.Themes;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,7 +34,7 @@ import java.util.Set;
 public class AppListAdapter extends BaseAdapter {
     private static final int TYPE_HEADER = 0;
     private static final int TYPE_APP = 1;
-    final long APP_SIZE_WARNING_BYTES = 200L * 1024L * 1024L;
+    private static final long APP_SIZE_WARNING_BYTES = 200L * 1024L * 1024L;
 
     public interface Listener {
         void onAppLaunchFailed();
@@ -122,10 +123,6 @@ public class AppListAdapter extends BaseAdapter {
         return removed;
     }
 
-    public void reload() {
-        refresh();
-    }
-
     public void exitMultiSelectMode() {
         multiSelectMode = false;
         selectedKeys.clear();
@@ -211,7 +208,7 @@ public class AppListAdapter extends BaseAdapter {
 
     private void sortWithinGroup(List<AppsProvider.AppEntry> apps) {
         Collections.sort(apps, (a, b) -> {
-            int byLevel = a.getStatusLevel() - b.getStatusLevel(); // -1, 0, 1, 2
+            int byLevel = a.getStatusLevel() - b.getStatusLevel();
             if (byLevel != 0) return byLevel;
             int byLabel = groupManager.getAppLabel(a).compareToIgnoreCase(groupManager.getAppLabel(b));
             if (byLabel != 0) return byLabel;
@@ -312,8 +309,10 @@ public class AppListAdapter extends BaseAdapter {
         }
         final TextView label = view.findViewById(R.id.app_label);
         label.setTypeface(FontManager.getJersey25(context));
-        label.setTextColor(app.getStatusLevel() != AppsProvider.AppEntry.LEVEL_NONE ? ThemeManager.currentPalette(context).disabled : ThemeManager.currentPalette(context).text);
+        Themes.Palette palette = ThemeManager.currentPalette(context);
+        PrefsManager prefs = PrefsManager.getInstance(context);
         int level = app.getStatusLevel();
+        label.setTextColor(level != AppsProvider.AppEntry.LEVEL_NONE ? palette.disabled : palette.text);
         String prefix = level == AppsProvider.AppEntry.LEVEL_NONE ? "" : "(" + level + ") ";
         label.setText(prefix + groupManager.getDisplayLabel(app));
         View emptySpace = view.findViewById(R.id.empty_space);
@@ -325,7 +324,7 @@ public class AppListAdapter extends BaseAdapter {
             selectionCheck.setVisibility(isSelected ? View.VISIBLE : View.INVISIBLE);
         }
         LinearLayout apiRow = view.findViewById(R.id.api);
-        if (!app.isGhost() && PrefsManager.getInstance(context).hasApiIndicatorsVisible()) {
+        if (!app.isGhost() && prefs.hasApiIndicatorsVisible()) {
             TextView minApiText = view.findViewById(R.id.min_api);
             TextView apiSeparator = view.findViewById(R.id.api_separator);
             TextView targetApiText = view.findViewById(R.id.target_api);
@@ -333,7 +332,7 @@ public class AppListAdapter extends BaseAdapter {
             minApiText.setText(String.valueOf(app.getMinSdkVersion()));
             targetApiText.setText(String.valueOf(app.getTargetSdkVersion()));
             boolean isOutdatedTarget = app.getTargetSdkVersion() < Build.VERSION.SDK_INT;
-            int apiColor = isOutdatedTarget ? ThemeManager.currentPalette(context).error : ThemeManager.currentPalette(context).disabled;
+            int apiColor = isOutdatedTarget ? palette.error : palette.disabled;
             minApiText.setTextColor(apiColor);
             apiSeparator.setTextColor(apiColor);
             targetApiText.setTextColor(apiColor);
@@ -341,17 +340,11 @@ public class AppListAdapter extends BaseAdapter {
             apiRow.setVisibility(View.GONE);
         }
         TextView appSize = view.findViewById(R.id.app_size);
-        if (!app.isGhost() && PrefsManager.getInstance(context).hasAppSizeVisible()) {
+        if (!app.isGhost() && prefs.hasAppSizeVisible()) {
             long sizeBytes = appsProvider.getAppSizeBytes(app);
             appSize.setVisibility(View.VISIBLE);
             appSize.setText(FileSizes.format(sizeBytes));
-            int sizeColor;
-            if (sizeBytes > APP_SIZE_WARNING_BYTES) {
-                sizeColor = ThemeManager.currentPalette(context).error;
-            } else {
-                sizeColor = ThemeManager.currentPalette(context).disabled;
-            }
-            appSize.setTextColor(sizeColor);
+            appSize.setTextColor(sizeBytes > APP_SIZE_WARNING_BYTES ? palette.error : palette.disabled);
         } else {
             appSize.setVisibility(View.GONE);
         }
