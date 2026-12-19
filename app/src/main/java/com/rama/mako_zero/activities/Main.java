@@ -174,11 +174,24 @@ public class Main extends BaseActivity implements AppListAdapter.Listener {
     }
 
     private void registerProfileReceiver() {
-        if (profileReceiverRegistered || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return;
+        if (profileReceiverRegistered || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return;
+        }
+
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_PROFILE_AVAILABLE);
         filter.addAction(Intent.ACTION_PROFILE_UNAVAILABLE);
-        registerReceiver(profileStateReceiver, filter);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(
+                    profileStateReceiver,
+                    filter,
+                    Context.RECEIVER_EXPORTED
+            );
+        } else {
+            registerReceiver(profileStateReceiver, filter);
+        }
+
         profileReceiverRegistered = true;
     }
 
